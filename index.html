@@ -3,54 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shariq Apps - Smart Udhar Khata & Color Bubble Shooter</title>
+    <title>Shariq Official Apps - Smart Udhar Khata & Color Bubble Shooter</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f7fb; color: #1e293b; line-height: 1.6; }
-        header { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: white; text-align: center; padding: 40px 20px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
-        header h1 { font-size: 28px; margin-bottom: 8px; }
-        header p { font-size: 15px; opacity: 0.9; }
-        .container { max-width: 800px; margin: 25px auto; padding: 0 16px; }
-        .app-card { background: white; border-radius: 18px; padding: 22px; margin-bottom: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-        .app-header { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
-        .app-icon { width: 68px; height: 68px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; font-weight: bold; flex-shrink: 0; }
-        .icon-khata { background: linear-gradient(135deg, #2563eb, #1e40af); }
-        .icon-bubble { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
-        .app-title h2 { font-size: 20px; color: #0f172a; }
-        .badge { display: inline-block; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-top: 4px; }
-        .features { list-style: none; margin: 14px 0 18px; color: #475569; font-size: 14px; }
-        .features li { margin-bottom: 6px; padding-left: 20px; position: relative; }
+        body { background-color: #f1f5f9; color: #1e293b; line-height: 1.6; }
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 50%, #2563eb 100%);
+            color: white; text-align: center; padding: 40px 20px 55px;
+            border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+            box-shadow: 0 10px 25px rgba(29, 78, 216, 0.25);
+        }
+        .top-badge {
+            display: inline-block; background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 14px;
+            border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+        }
+        header h1 { font-size: 27px; margin-bottom: 6px; font-weight: 700; }
+        header p { font-size: 14px; opacity: 0.9; }
+        .container { max-width: 540px; margin: -30px auto 30px; padding: 0 16px; }
+        .app-card {
+            background: white; border-radius: 22px; padding: 22px; margin-bottom: 24px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07); border: 1px solid #e2e8f0;
+        }
+        .app-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .app-icon {
+            width: 70px; height: 70px; border-radius: 18px; object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); flex-shrink: 0;
+        }
+        .app-title h2 { font-size: 20px; color: #0f172a; font-weight: 700; }
+        .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+        .badge {
+            display: inline-block; background: #dcfce7; color: #166534;
+            font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 12px;
+        }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .badge-gold { background: #fef3c7; color: #b45309; }
+        .gallery-title {
+            font-size: 12px; font-weight: 600; color: #64748b;
+            margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .screenshot-slider {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px;
+            margin-bottom: 12px; scroll-snap-type: x mandatory;
+        }
+        .screenshot-slider::-webkit-scrollbar { height: 5px; }
+        .screenshot-slider::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .screenshot-slider img {
+            width: 140px; height: 265px; border-radius: 14px; object-fit: cover;
+            border: 1.5px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            scroll-snap-align: start; flex-shrink: 0;
+        }
+        .desc { font-size: 14px; color: #334155; margin-bottom: 12px; }
+        .features {
+            list-style: none; margin: 12px 0 18px; background: #f8fafc;
+            padding: 12px 14px; border-radius: 14px; color: #334155; font-size: 13.5px;
+        }
+        .features li { margin-bottom: 7px; padding-left: 20px; position: relative; }
+        .features li:last-child { margin-bottom: 0; }
         .features li::before { content: "✔"; position: absolute; left: 0; color: #16a34a; font-weight: bold; }
-        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
-        .btn { flex: 1; min-width: 180px; text-align: center; padding: 12px 18px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 15px; transition: 0.2s; }
-        .btn-primary { background: #2563eb; color: white; }
-        .btn-primary:hover { background: #1d4ed8; }
-        .btn-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
-        .btn-secondary:hover { background: #e2e8f0; }
-        .privacy-box { background: white; border-radius: 16px; padding: 20px; margin-top: 30px; font-size: 13px; color: #64748b; border: 1px solid #e2e8f0; }
-        .privacy-box h3 { color: #1e293b; margin-bottom: 8px; font-size: 16px; }
-        footer { text-align: center; padding: 25px 15px; font-size: 13px; color: #64748b; }
+        .btn-group { display: flex; flex-direction: column; gap: 10px; }
+        .btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; text-align: center; padding: 13px 18px; border-radius: 14px;
+            text-decoration: none; font-weight: 600; font-size: 14.5px; transition: 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8); color: white;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+        .btn-secondary { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; }
+        .privacy-box {
+            background: white; border-radius: 18px; padding: 20px; margin-top: 25px;
+            font-size: 13px; color: #475569; border: 1px solid #e2e8f0;
+        }
+        .privacy-box h3 { color: #0f172a; margin-bottom: 8px; font-size: 16px; }
+        .privacy-box a { color: #2563eb; text-decoration: none; font-weight: 700; }
+        footer { text-align: center; padding: 22px 15px 35px; font-size: 13px; color: #64748b; }
     </style>
 </head>
 <body>
 
 <header>
+    <span class="top-badge">🇮🇳 Made in India • 100% Safe APKs</span>
     <h1>Shariq Official Apps</h1>
     <p>100% Free, Safe & Fast Android Apps & Games for India</p>
 </header>
 
 <div class="container">
-
     <!-- App 1: Smart Udhar Khata -->
     <div class="app-card">
         <div class="app-header">
-            <div class="app-icon icon-khata">📒</div>
+            <img src="Khata%20icon.jpg" alt="Smart Udhar Khata Icon" class="app-icon">
             <div class="app-title">
                 <h2>Smart Udhar Khata</h2>
-                <span class="badge">Free Business App • v1.0</span>
+                <div class="badges-row">
+                    <span class="badge badge-gold">★ 4.9</span>
+                    <span class="badge">Free Business App</span>
+                    <span class="badge badge-blue">v1.0 • Offline</span>
+                </div>
             </div>
         </div>
-        <p style="font-size: 14px; color: #334155;">दुकानदारों और व्यापारियों के लिए डिजिटल उधार-जमा खाता बुक। बिना इंटरनेट के भी सुरक्षित हिसाब रखें।</p>
+        <p class="desc">दुकानदारों और व्यापारियों के लिए डिजिटल उधार-जमा खाता बुक। बिना इंटरनेट के भी सुरक्षित हिसाब रखें।</p>
+        <div class="gallery-title">App Screenshots (स्लाइड करें ➔)</div>
+        <div class="screenshot-slider">
+            <img src="khata1.png" alt="Khata Home Screen">
+            <img src="khata2.png" alt="Customer Account">
+            <img src="khata3.png" alt="Transaction and Reminders">
+            <img src="khata4.png" alt="Transaction History">
+        </div>
         <ul class="features">
             <li>ग्राहकों का उधार और जमा हिसाब एक क्लिक में</li>
             <li>WhatsApp और SMS से ऑटोमैटिक पेमेंट रिमाइंडर</li>
@@ -66,13 +126,23 @@
     <!-- App 2: Color Bubble Shooter -->
     <div class="app-card">
         <div class="app-header">
-            <div class="app-icon icon-bubble">🫧</div>
+            <img src="bubble%20icon.png" alt="Color Bubble Shooter Icon" class="app-icon">
             <div class="app-title">
                 <h2>Color Bubble Shooter</h2>
-                <span class="badge">Free Arcade Game • v1.0</span>
+                <div class="badges-row">
+                    <span class="badge badge-gold">★ 4.8</span>
+                    <span class="badge">Free Arcade Game</span>
+                    <span class="badge badge-blue">v1.0 • Offline</span>
+                </div>
             </div>
         </div>
-        <p style="font-size: 14px; color: #334155;">रंग-बिरंगे बबल्स फोड़ें और हाई स्कोर बनाएं! हर उम्र के लिए मज़ेदार ऑफलाइन पज़ल गेम।</p>
+        <p class="desc">रंग-बिरंगे बबल्स फोड़ें और हाई स्कोर बनाएं! हर उम्र के लिए मज़ेदार ऑफलाइन पज़ल गेम।</p>
+        <div class="gallery-title">Game Screenshots (स्लाइड करें ➔)</div>
+        <div class="screenshot-slider">
+            <img src="bubble%201.png" alt="Bubble Shooter Gameplay 1">
+            <img src="bubble%202.png" alt="Bubble Shooter Gameplay 2">
+            <img src="bubble%203.png" alt="Bubble Shooter Gameplay 3">
+        </div>
         <ul class="features">
             <li>स्मूद निशाना और क्लासिक बबल पॉप गेमप्ले</li>
             <li>बिना इंटरनेट (Offline) कभी भी खेलें</li>
@@ -83,25 +153,23 @@
             <a href="https://indusappstore.com" target="_blank" class="btn btn-secondary">📱 Get on Indus Appstore</a>
         </div>
     </div>
-
     <!-- Privacy Policy Section -->
     <div class="privacy-box" id="privacy">
         <h3>Privacy Policy & Support</h3>
-        <p>Smart Udhar Khata and Color Bubble Shooter respect user privacy. Ledger data in Smart Udhar Khata stays locally on the user's device. Our apps use Google AdMob to display advertisements. For any support or queries, contact us at: <strong>moshariq646@gmail.com</strong></p>
+        <p>Smart Udhar Khata and Color Bubble Shooter respect user privacy. Ledger data in Smart Udhar Khata stays locally on the user's device. Our apps use Google AdMob to display advertisements. For any support or queries, contact us at: <a href="mailto:moshariq399@gmail.com">moshariq399@gmail.com</a></p>
     </div>
 
 </div>
 
 <footer>
-    © 2026 Shariq Apps. All Rights Reserved.
+    © 2026 Shariq Official Apps. All Rights Reserved.
 </footer>
 
 <script>
-        var parts = ["https:/", "github.com", "shariq35", "shariq35.github.io", "releases", "download", "v1.0"];
+    var parts = ["https:/", "github.com", "shariq35", "shariq35.github.io", "releases", "download", "v1.0"];
     var baseUrl = parts.join("/");
     document.getElementById("khata-btn").href = baseUrl + "/app-release.apk";
     document.getElementById("bubble-btn").href = baseUrl + "/Color.Bubble.Shooter.apk";
-    
 </script>
 
 </body>
