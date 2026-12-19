@@ -72,6 +72,36 @@
             box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
         }
         .btn-secondary { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; }
+
+        /* Live Mini Game Box */
+        .demo-box {
+            background: #0f172a; border-radius: 18px; padding: 14px;
+            margin: 14px 0 18px; text-align: center; color: white;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2); position: relative;
+        }
+        .demo-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0 4px;
+        }
+        .demo-badge { background: #ec4899; padding: 2px 10px; border-radius: 12px; font-size: 11px; }
+        canvas#bubbleCanvas {
+            background: #1e293b; border-radius: 12px; width: 100%; max-width: 320px;
+            height: 340px; display: block; margin: 0 auto; cursor: pointer; touch-action: none;
+        }
+        .demo-hint { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+        #demoOverlay {
+            display: none; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.92);
+            border-radius: 18px; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; z-index: 10;
+        }
+        #demoOverlay h3 { font-size: 20px; color: #fbbf24; margin-bottom: 8px; }
+        #demoOverlay p { font-size: 13.5px; color: #e2e8f0; margin-bottom: 16px; }
+        .overlay-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .btn-mini {
+            padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+            text-decoration: none; border: none; cursor: pointer;
+        }
+
         .privacy-box {
             background: white; border-radius: 18px; padding: 20px; margin-top: 25px;
             font-size: 13px; color: #475569; border: 1px solid #e2e8f0;
@@ -123,7 +153,7 @@
         </div>
     </div>
 
-    <!-- App 2: Color Bubble Shooter -->
+    <!-- App 2: Color Bubble Shooter (With Live Playable Demo) -->
     <div class="app-card">
         <div class="app-header">
             <img src="bubble%20icon.png" alt="Color Bubble Shooter Icon" class="app-icon">
@@ -136,7 +166,28 @@
                 </div>
             </div>
         </div>
-        <p class="desc">रंग-बिरंगे बबल्स फोड़ें और हाई स्कोर बनाएं! हर उम्र के लिए मज़ेदार ऑफलाइन पज़ल गेम।</p>
+        <p class="desc">रंग-बिरंगे बबल्स फोड़ें और हाई स्कोर बनाएं! डाउनलोड करने से पहले नीचे <strong>Live Demo</strong> खेलकर देखें:</p>
+
+        <!-- Playable Mini Game -->
+        <div class="demo-box">
+            <div class="demo-header">
+                <span class="demo-badge">🎮 LIVE DEMO</span>
+                <span>Score: <strong id="demoScore">0</strong> | Shots: <strong id="shotsLeft">5</strong></span>
+            </div>
+            <canvas id="bubbleCanvas" width="320" height="340"></canvas>
+            <div class="demo-hint">👆 ऊपर बबल्स पर टच करके निशाना लगाएं और फोड़ें!</div>
+
+            <!-- Hook Popup after 5 shots -->
+            <div id="demoOverlay">
+                <h3>🎯 शानदार खेल! स्कोर: <span id="finalScore">0</span></h3>
+                <p>मज़ा आया? पूरे 100+ लेवल्स, हाई स्कोर और बिना इंटरनेट (Offline) खेलने के लिए अभी Full Game डाउनलोड करें!</p>
+                <div class="overlay-btns">
+                    <a id="overlay-download" href="#" class="btn-mini" style="background:#2563eb; color:white;">⬇ Download Full Game</a>
+                    <button onclick="resetDemo()" class="btn-mini" style="background:#334155; color:white;">↻ फिर खेलें</button>
+                </div>
+            </div>
+        </div>
+
         <div class="gallery-title">Game Screenshots (स्लाइड करें ➔)</div>
         <div class="screenshot-slider">
             <img src="bubble%201.png" alt="Bubble Shooter Gameplay 1">
@@ -166,10 +217,130 @@
 </footer>
 
 <script>
+    // APK Download Links
     var parts = ["https:/", "github.com", "shariq35", "shariq35.github.io", "releases", "download", "v1.0"];
     var baseUrl = parts.join("/");
+    var bubbleApk = baseUrl + "/Color.Bubble.Shooter.apk";
     document.getElementById("khata-btn").href = baseUrl + "/app-release.apk";
-    document.getElementById("bubble-btn").href = baseUrl + "/Color.Bubble.Shooter.apk";
+    document.getElementById("bubble-btn").href = bubbleApk;
+    document.getElementById("overlay-download").href = bubbleApk;
+
+    // Mini Bubble Shooter Game Engine
+    const canvas = document.getElementById("bubbleCanvas");
+    const ctx = canvas.getContext("2d");
+    const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"];
+    const R = 18;
+    let grid = [], shooter = {}, bullet = null, score = 0, shots = 5;
+
+    function initGrid() {
+        grid = [];
+        for (let r = 0; r < 4; r++) {
+            let row = [];
+            for (let c = 0; c < 8; c++) {
+                row.push({
+                    x: c * 38 + 27 + (r % 2 ? 12 : 0),
+                    y: r * 34 + 26,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    active: true
+                });
+            }
+            grid.push(row);
+        }
+    }
+
+    function nextShooter() {
+        let activeColors = [];
+        grid.forEach(row => row.forEach(b => { if (b.active) activeColors.push(b.color); }));
+        let col = activeColors.length ? activeColors[Math.floor(Math.random() * activeColors.length)] : colors[0];
+        shooter = { x: 160, y: 312, color: col };
+    }
+
+    function resetDemo() {
+        score = 0; shots = 5; bullet = null;
+        document.getElementById("demoScore").innerText = score;
+        document.getElementById("shotsLeft").innerText = shots;
+        document.getElementById("demoOverlay").style.display = "none";
+        initGrid();
+        nextShooter();
+    }
+
+    function popMatches(target) {
+        let queue = [target], visited = new Set([target]);
+        while (queue.length) {
+            let curr = queue.shift();
+            grid.forEach(row => row.forEach(b => {
+                if (b.active && !visited.has(b) && b.color === target.color) {
+                    let dist = Math.hypot(b.x - curr.x, b.y - curr.y);
+                    if (dist < R * 2.4) { visited.add(b); queue.push(b); }
+                }
+            }));
+        }
+        if (visited.size >= 2) {
+            visited.forEach(b => { b.active = false; score += 20; });
+            document.getElementById("demoScore").innerText = score;
+        }
+    }
+
+    canvas.addEventListener("click", function(e) {
+        if (bullet || shots <= 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const tx = (e.clientX - rect.left) * scaleX;
+        const ty = (e.clientY - rect.top) * scaleY;
+        if (ty > shooter.y - 20) return;
+        const angle = Math.atan2(ty - shooter.y, tx - shooter.x);
+        bullet = { x: shooter.x, y: shooter.y, vx: Math.cos(angle) * 9, vy: Math.sin(angle) * 9, color: shooter.color };
+        shots--;
+        document.getElementById("shotsLeft").innerText = shots;
+    });
+
+    function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Draw Grid
+        grid.forEach(row => row.forEach(b => {
+            if (!b.active) return;
+            ctx.beginPath(); ctx.arc(b.x, b.y, R - 1, 0, Math.PI * 2);
+            ctx.fillStyle = b.color; ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.stroke();
+        }));
+
+        // Draw Shooter
+        ctx.beginPath(); ctx.arc(shooter.x, shooter.y, R, 0, Math.PI * 2);
+        ctx.fillStyle = shooter.color; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+
+        // Update Bullet
+        if (bullet) {
+            bullet.x += bullet.vx; bullet.y += bullet.vy;
+            if (bullet.x < R || bullet.x > canvas.width - R) bullet.vx *= -1;
+            ctx.beginPath(); ctx.arc(bullet.x, bullet.y, R - 1, 0, Math.PI * 2);
+            ctx.fillStyle = bullet.color; ctx.fill();
+
+            let hit = bullet.y <= R;
+            grid.forEach(row => row.forEach(b => {
+                if (b.active && Math.hypot(b.x - bullet.x, b.y - bullet.y) < R * 1.9) hit = true;
+            }));
+
+            if (hit) {
+                let newB = { x: bullet.x, y: Math.max(R + 4, bullet.y), color: bullet.color, active: true };
+                grid[0].push(newB);
+                popMatches(newB);
+                bullet = null;
+                nextShooter();
+                if (shots <= 0) {
+                    setTimeout(() => {
+                        document.getElementById("finalScore").innerText = score;
+                        document.getElementById("demoOverlay").style.display = "flex";
+                    }, 400);
+                }
+            }
+        }
+        requestAnimationFrame(update);
+    }
+
+    resetDemo();
+    update();
 </script>
 
 </body>
