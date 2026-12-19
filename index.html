@@ -97,9 +97,11 @@
 </footer>
 
 <script>
-    var base = "https://" + "https://github.com";
-    document.getElementById("khata-btn").href = base + "app-release.apk";
-    document.getElementById("bubble-btn").href = base + "Color.Bubble.Shooter.apk";
+        var parts = ["https:/", "github.com", "shariq35", "shariq35.github.io", "releases", "download", "v1.0"];
+    var baseUrl = parts.join("/");
+    document.getElementById("khata-btn").href = baseUrl + "/app-release.apk";
+    document.getElementById("bubble-btn").href = baseUrl + "/Color.Bubble.Shooter.apk";
+    
 </script>
 
 </body>
