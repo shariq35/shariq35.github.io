@@ -73,6 +73,37 @@
         }
         .btn-secondary { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; }
 
+        /* Live Khata Demo Box */
+        .khata-demo {
+            background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 18px;
+            padding: 15px; margin: 14px 0 18px;
+        }
+        .khata-top {
+            background: #1e3a8a; color: white; padding: 12px; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+        }
+        .khata-tag { background: #22c55e; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+        .khata-inputs { display: flex; gap: 8px; margin-bottom: 10px; }
+        .khata-inputs input {
+            width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
+            font-size: 13px; outline: none;
+        }
+        .khata-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+        .k-btn {
+            flex: 1; padding: 10px; border: none; border-radius: 10px; color: white;
+            font-weight: 600; font-size: 13px; cursor: pointer;
+        }
+        .k-udhar { background: #dc2626; }
+        .k-jama { background: #16a34a; }
+        .khata-log {
+            background: white; border-radius: 10px; padding: 8px 10px; font-size: 12.5px;
+            border: 1px solid #e2e8f0; max-height: 95px; overflow-y: auto; color: #334155;
+        }
+        .khata-hook {
+            margin-top: 10px; background: #eff6ff; border: 1px dashed #2563eb;
+            padding: 8px 10px; border-radius: 10px; font-size: 12px; color: #1e40af; text-align: center;
+        }
+
         /* Live Mini Game Box */
         .demo-box {
             background: #0f172a; border-radius: 18px; padding: 14px;
@@ -101,7 +132,6 @@
             padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
             text-decoration: none; border: none; cursor: pointer;
         }
-
         .privacy-box {
             background: white; border-radius: 18px; padding: 20px; margin-top: 25px;
             font-size: 13px; color: #475569; border: 1px solid #e2e8f0;
@@ -120,32 +150,53 @@
 </header>
 
 <div class="container">
-    <!-- App 1: Smart Udhar Khata -->
+    <!-- App 1: Smart Udhar Khata (With Live Demo) -->
     <div class="app-card">
         <div class="app-header">
-            <img src="Khata%20icon.jpg" alt="Smart Udhar Khata Icon" class="app-icon">
+            <img src="Khata%20icon.jpg" alt="Smart Udhar Khata" class="app-icon">
             <div class="app-title">
                 <h2>Smart Udhar Khata</h2>
                 <div class="badges-row">
                     <span class="badge badge-gold">★ 4.9</span>
-                    <span class="badge">Free Business App</span>
+                    <span class="badge">Business App</span>
                     <span class="badge badge-blue">v1.0 • Offline</span>
                 </div>
             </div>
         </div>
-        <p class="desc">दुकानदारों और व्यापारियों के लिए डिजिटल उधार-जमा खाता बुक। बिना इंटरनेट के भी सुरक्षित हिसाब रखें।</p>
+        <p class="desc">दुकानदारों के लिए डिजिटल उधार-जमा खाता। डाउनलोड करने से पहले नीचे <strong>Live Demo</strong> चलाकर देखें:</p>
+
+        <!-- Interactive Khata Demo -->
+        <div class="khata-demo">
+            <div class="khata-top">
+                <div><small>कुल बाकी (Live Demo)</small><br><strong style="font-size:18px;">₹<span id="kTotal">500</span></strong></div>
+                <span class="khata-tag">📒 TRY LIVE</span>
+            </div>
+            <div class="khata-inputs">
+                <input type="text" id="kName" placeholder="ग्राहक का नाम (जैसे: Rahul)">
+                <input type="number" id="kAmt" placeholder="रकम (₹)">
+            </div>
+            <div class="khata-actions">
+                <button class="k-btn k-udhar" onclick="addKhata('udhar')">+ उधार दिया</button>
+                <button class="k-btn k-jama" onclick="addKhata('jama')">- जमा मिला</button>
+            </div>
+            <div class="khata-log" id="kLog">
+                <div>🔴 <b>Ramesh:</b> ₹500 उधार (Demo Entry)</div>
+            </div>
+            <div class="khata-hook">
+                💡 <b>WhatsApp रिमाइंडर, PDF रिपोर्ट और Voice Alert</b> के लिए नीचे से Full App डाउनलोड करें!
+            </div>
+        </div>
+
         <div class="gallery-title">App Screenshots (स्लाइड करें ➔)</div>
         <div class="screenshot-slider">
-            <img src="khata1.png" alt="Khata Home Screen">
-            <img src="khata2.png" alt="Customer Account">
-            <img src="khata3.png" alt="Transaction and Reminders">
-            <img src="khata4.png" alt="Transaction History">
+            <img src="khata1.png" alt="Screen 1">
+            <img src="khata2.png" alt="Screen 2">
+            <img src="khata3.png" alt="Screen 3">
+            <img src="khata4.png" alt="Screen 4">
         </div>
         <ul class="features">
-            <li>ग्राहकों का उधार और जमा हिसाब एक क्लिक में</li>
-            <li>WhatsApp और SMS से ऑटोमैटिक पेमेंट रिमाइंडर</li>
-            <li>बोलकर पेमेंट बताने वाला Voice Alert फीचर</li>
-            <li>PDF रिपोर्ट डाउनलोड और सुरक्षित डेटा बैकअप</li>
+            <li>उधार-जमा हिसाब और WhatsApp/SMS रिमाइंडर</li>
+            <li>बोलकर पेमेंट बताने वाला Voice Alert और PDF रिपोर्ट</li>
         </ul>
         <div class="btn-group">
             <a id="khata-btn" href="#" class="btn btn-primary">⬇ Direct Download APK</a>
@@ -153,22 +204,21 @@
         </div>
     </div>
 
-    <!-- App 2: Color Bubble Shooter (With Live Playable Demo) -->
+    <!-- App 2: Color Bubble Shooter (With Live Demo) -->
     <div class="app-card">
         <div class="app-header">
-            <img src="bubble%20icon.png" alt="Color Bubble Shooter Icon" class="app-icon">
+            <img src="bubble%20icon.png" alt="Color Bubble Shooter" class="app-icon">
             <div class="app-title">
                 <h2>Color Bubble Shooter</h2>
                 <div class="badges-row">
                     <span class="badge badge-gold">★ 4.8</span>
-                    <span class="badge">Free Arcade Game</span>
+                    <span class="badge">Arcade Game</span>
                     <span class="badge badge-blue">v1.0 • Offline</span>
                 </div>
             </div>
         </div>
-        <p class="desc">रंग-बिरंगे बबल्स फोड़ें और हाई स्कोर बनाएं! डाउनलोड करने से पहले नीचे <strong>Live Demo</strong> खेलकर देखें:</p>
+        <p class="desc">रंग-बिरंगे बबल्स फोड़ें! डाउनलोड करने से पहले नीचे <strong>Live Game</strong> खेलकर देखें:</p>
 
-        <!-- Playable Mini Game -->
         <div class="demo-box">
             <div class="demo-header">
                 <span class="demo-badge">🎮 LIVE DEMO</span>
@@ -176,11 +226,9 @@
             </div>
             <canvas id="bubbleCanvas" width="320" height="340"></canvas>
             <div class="demo-hint">👆 ऊपर बबल्स पर टच करके निशाना लगाएं और फोड़ें!</div>
-
-            <!-- Hook Popup after 5 shots -->
             <div id="demoOverlay">
                 <h3>🎯 शानदार खेल! स्कोर: <span id="finalScore">0</span></h3>
-                <p>मज़ा आया? पूरे 100+ लेवल्स, हाई स्कोर और बिना इंटरनेट (Offline) खेलने के लिए अभी Full Game डाउनलोड करें!</p>
+                <p>मज़ा आया? पूरे 100+ लेवल्स और बिना इंटरनेट खेलने के लिए Full Game डाउनलोड करें!</p>
                 <div class="overlay-btns">
                     <a id="overlay-download" href="#" class="btn-mini" style="background:#2563eb; color:white;">⬇ Download Full Game</a>
                     <button onclick="resetDemo()" class="btn-mini" style="background:#334155; color:white;">↻ फिर खेलें</button>
@@ -190,158 +238,116 @@
 
         <div class="gallery-title">Game Screenshots (स्लाइड करें ➔)</div>
         <div class="screenshot-slider">
-            <img src="bubble%201.png" alt="Bubble Shooter Gameplay 1">
-            <img src="bubble%202.png" alt="Bubble Shooter Gameplay 2">
-            <img src="bubble%203.png" alt="Bubble Shooter Gameplay 3">
+            <img src="bubble%201.png" alt="Game 1">
+            <img src="bubble%202.png" alt="Game 2">
+            <img src="bubble%203.png" alt="Game 3">
         </div>
-        <ul class="features">
-            <li>स्मूद निशाना और क्लासिक बबल पॉप गेमप्ले</li>
-            <li>बिना इंटरनेट (Offline) कभी भी खेलें</li>
-            <li>कम साइज़ और सभी एंड्रॉइड फोन पर तेज़ चलता है</li>
-        </ul>
         <div class="btn-group">
             <a id="bubble-btn" href="#" class="btn btn-primary">⬇ Direct Download Game</a>
             <a href="https://indusappstore.com" target="_blank" class="btn btn-secondary">📱 Get on Indus Appstore</a>
         </div>
     </div>
-    <!-- Privacy Policy Section -->
     <div class="privacy-box" id="privacy">
         <h3>Privacy Policy & Support</h3>
-        <p>Smart Udhar Khata and Color Bubble Shooter respect user privacy. Ledger data in Smart Udhar Khata stays locally on the user's device. Our apps use Google AdMob to display advertisements. For any support or queries, contact us at: <a href="mailto:moshariq399@gmail.com">moshariq399@gmail.com</a></p>
+        <p>Both apps respect user privacy. Khata data stays locally on your device. Ads are served via Google AdMob. Support: <a href="mailto:moshariq399@gmail.com">moshariq399@gmail.com</a></p>
     </div>
-
 </div>
 
-<footer>
-    © 2026 Shariq Official Apps. All Rights Reserved.
-</footer>
+<footer>© 2026 Shariq Official Apps. All Rights Reserved.</footer>
 
 <script>
-    // APK Download Links
-    var parts = ["https:/", "github.com", "shariq35", "shariq35.github.io", "releases", "download", "v1.0"];
-    var baseUrl = parts.join("/");
-    var bubbleApk = baseUrl + "/Color.Bubble.Shooter.apk";
-    document.getElementById("khata-btn").href = baseUrl + "/app-release.apk";
-    document.getElementById("bubble-btn").href = bubbleApk;
-    document.getElementById("overlay-download").href = bubbleApk;
+    // Download Links
+    var base = ["https:/", "github.com", "shariq35", "shariq35.github.io", "releases", "download", "v1.0"].join("/");
+    document.getElementById("khata-btn").href = base + "/app-release.apk";
+    document.getElementById("bubble-btn").href = base + "/Color.Bubble.Shooter.apk";
+    document.getElementById("overlay-download").href = base + "/Color.Bubble.Shooter.apk";
 
-    // Mini Bubble Shooter Game Engine
-    const canvas = document.getElementById("bubbleCanvas");
-    const ctx = canvas.getContext("2d");
-    const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"];
-    const R = 18;
+    // Live Khata Demo Logic
+    let kBalance = 500;
+    function addKhata(type) {
+        let name = document.getElementById("kName").value.trim() || "ग्राहक";
+        let amt = parseFloat(document.getElementById("kAmt").value);
+        if (!amt || amt <= 0) { alert("कृपया सही रकम लिखें"); return; }
+        let log = document.getElementById("kLog");
+        if (type === "udhar") {
+            kBalance += amt;
+            log.innerHTML = `<div>🔴 <b>${name}:</b> ₹${amt} उधार दिया</div>` + log.innerHTML;
+        } else {
+            kBalance = Math.max(0, kBalance - amt);
+            log.innerHTML = `<div>🟢 <b>${name}:</b> ₹${amt} जमा मिला</div>` + log.innerHTML;
+        }
+        document.getElementById("kTotal").innerText = kBalance;
+        document.getElementById("kAmt").value = "";
+    }
+
+    // Live Bubble Shooter Logic
+    const canvas = document.getElementById("bubbleCanvas"), ctx = canvas.getContext("2d");
+    const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"], R = 18;
     let grid = [], shooter = {}, bullet = null, score = 0, shots = 5;
 
-    function initGrid() {
-        grid = [];
-        for (let r = 0; r < 4; r++) {
-            let row = [];
-            for (let c = 0; c < 8; c++) {
-                row.push({
-                    x: c * 38 + 27 + (r % 2 ? 12 : 0),
-                    y: r * 34 + 26,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    active: true
-                });
-            }
-            grid.push(row);
-        }
-    }
-
-    function nextShooter() {
-        let activeColors = [];
-        grid.forEach(row => row.forEach(b => { if (b.active) activeColors.push(b.color); }));
-        let col = activeColors.length ? activeColors[Math.floor(Math.random() * activeColors.length)] : colors[0];
-        shooter = { x: 160, y: 312, color: col };
-    }
-
     function resetDemo() {
-        score = 0; shots = 5; bullet = null;
+        score = 0; shots = 5; bullet = null; grid = [];
         document.getElementById("demoScore").innerText = score;
         document.getElementById("shotsLeft").innerText = shots;
         document.getElementById("demoOverlay").style.display = "none";
-        initGrid();
-        nextShooter();
+        for (let r = 0; r < 4; r++) {
+            let row = [];
+            for (let c = 0; c < 8; c++) row.push({ x: c * 38 + 27 + (r % 2 ? 12 : 0), y: r * 34 + 26, color: colors[Math.floor(Math.random() * 5)], active: true });
+            grid.push(row);
+        }
+        nextBall();
     }
 
-    function popMatches(target) {
-        let queue = [target], visited = new Set([target]);
-        while (queue.length) {
-            let curr = queue.shift();
-            grid.forEach(row => row.forEach(b => {
-                if (b.active && !visited.has(b) && b.color === target.color) {
-                    let dist = Math.hypot(b.x - curr.x, b.y - curr.y);
-                    if (dist < R * 2.4) { visited.add(b); queue.push(b); }
-                }
-            }));
-        }
-        if (visited.size >= 2) {
-            visited.forEach(b => { b.active = false; score += 20; });
-            document.getElementById("demoScore").innerText = score;
-        }
+    function nextBall() {
+        let cols = [];
+        grid.forEach(r => r.forEach(b => { if (b.active) cols.push(b.color); }));
+        shooter = { x: 160, y: 312, color: cols.length ? cols[Math.floor(Math.random() * cols.length)] : colors[0] };
     }
 
-    canvas.addEventListener("click", function(e) {
+    canvas.addEventListener("click", e => {
         if (bullet || shots <= 0) return;
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const tx = (e.clientX - rect.left) * scaleX;
-        const ty = (e.clientY - rect.top) * scaleY;
+        const tx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const ty = (e.clientY - rect.top) * (canvas.height / rect.height);
         if (ty > shooter.y - 20) return;
-        const angle = Math.atan2(ty - shooter.y, tx - shooter.x);
-        bullet = { x: shooter.x, y: shooter.y, vx: Math.cos(angle) * 9, vy: Math.sin(angle) * 9, color: shooter.color };
-        shots--;
-        document.getElementById("shotsLeft").innerText = shots;
+        const ang = Math.atan2(ty - shooter.y, tx - shooter.x);
+        bullet = { x: shooter.x, y: shooter.y, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9, color: shooter.color };
+        document.getElementById("shotsLeft").innerText = --shots;
     });
 
-    function update() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // Draw Grid
-        grid.forEach(row => row.forEach(b => {
+    function loop() {
+        ctx.clearRect(0, 0, 320, 340);
+        grid.forEach(r => r.forEach(b => {
             if (!b.active) return;
-            ctx.beginPath(); ctx.arc(b.x, b.y, R - 1, 0, Math.PI * 2);
-            ctx.fillStyle = b.color; ctx.fill();
-            ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.stroke();
+            ctx.beginPath(); ctx.arc(b.x, b.y, R - 1, 0, 6.28); ctx.fillStyle = b.color; ctx.fill();
         }));
+        ctx.beginPath(); ctx.arc(shooter.x, shooter.y, R, 0, 6.28); ctx.fillStyle = shooter.color; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
 
-        // Draw Shooter
-        ctx.beginPath(); ctx.arc(shooter.x, shooter.y, R, 0, Math.PI * 2);
-        ctx.fillStyle = shooter.color; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff"; ctx.stroke();
-
-        // Update Bullet
         if (bullet) {
             bullet.x += bullet.vx; bullet.y += bullet.vy;
-            if (bullet.x < R || bullet.x > canvas.width - R) bullet.vx *= -1;
-            ctx.beginPath(); ctx.arc(bullet.x, bullet.y, R - 1, 0, Math.PI * 2);
-            ctx.fillStyle = bullet.color; ctx.fill();
-
+            if (bullet.x < R || bullet.x > 320 - R) bullet.vx *= -1;
+            ctx.beginPath(); ctx.arc(bullet.x, bullet.y, R - 1, 0, 6.28); ctx.fillStyle = bullet.color; ctx.fill();
             let hit = bullet.y <= R;
-            grid.forEach(row => row.forEach(b => {
-                if (b.active && Math.hypot(b.x - bullet.x, b.y - bullet.y) < R * 1.9) hit = true;
-            }));
-
+            grid.forEach(r => r.forEach(b => { if (b.active && Math.hypot(b.x - bullet.x, b.y - bullet.y) < R * 1.9) hit = true; }));
             if (hit) {
-                let newB = { x: bullet.x, y: Math.max(R + 4, bullet.y), color: bullet.color, active: true };
-                grid[0].push(newB);
-                popMatches(newB);
-                bullet = null;
-                nextShooter();
-                if (shots <= 0) {
-                    setTimeout(() => {
-                        document.getElementById("finalScore").innerText = score;
-                        document.getElementById("demoOverlay").style.display = "flex";
-                    }, 400);
+                let nb = { x: bullet.x, y: Math.max(22, bullet.y), color: bullet.color, active: true };
+                grid[0].push(nb);
+                let q = [nb], vis = new Set([nb]);
+                while (q.length) {
+                    let cur = q.shift();
+                    grid.forEach(r => r.forEach(b => {
+                        if (b.active && !vis.has(b) && b.color === nb.color && Math.hypot(b.x - cur.x, b.y - cur.y) < R * 2.4) { vis.add(b); q.push(b); }
+                    }));
                 }
+                if (vis.size >= 2) { vis.forEach(b => { b.active = false; score += 20; }); document.getElementById("demoScore").innerText = score; }
+                bullet = null; nextBall();
+                if (shots <= 0) setTimeout(() => { document.getElementById("finalScore").innerText = score; document.getElementById("demoOverlay").style.display = "flex"; }, 400);
             }
         }
-        requestAnimationFrame(update);
+        requestAnimationFrame(loop);
     }
-
-    resetDemo();
-    update();
+    resetDemo(); loop();
 </script>
-
 </body>
 </html>
