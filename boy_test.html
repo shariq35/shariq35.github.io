@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pro Bone-Rigged Boy Test</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
+  body { background: #0f172a; color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  .top-bar { width: 100%; background: #1e293b; padding: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+  .top-bar h3 { color: #facc15; font-size: 15px; }
+  button { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  button:active { transform: scale(0.95); }
+  #recBtn { background: #dc2626; }
+  #recBtn.recording { animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.4; } }
+  .stage-box { flex: 1; display: flex; justify-content: center; align-items: center; width: 100%; padding: 10px; background: #020617; }
+  canvas { background: #1e293b; border: 2px solid #475569; border-radius: 10px; max-width: 100%; max-height: 62vh; touch-action: none; }
+  .controls { width: 100%; max-width: 640px; background: #1e293b; padding: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; border-top: 1px solid #334155; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h3>🎬 Pro Bone-Rigged Test</h3>
+  <div style="display:flex; gap:6px;">
+    <button id="recBtn" onclick="toggleRec()">● REC (5s)</button>
+    <button id="dlBtn" style="display:none; background:#16a34a;" onclick="downloadVid()">⬇️ Save</button>
+  </div>
+</div>
+
+<div class="stage-box">
+  <canvas id="stage" width="640" height="360"></canvas>
+</div>
+
+<div class="controls">
+  <button onclick="setAct('idle')">🧍 खड़ा रहो</button>
+  <button onclick="setAct('walk')">🚶 चलो (Walk)</button>
+  <button onclick="setAct('wave')">👋 हाथ हिलाओ</button>
+  <button style="background:#9333ea;" onclick="setAct('talk')">🗣️ बोलो (Lip-Sync)</button>
+  <button style="background:#475569;" onclick="boy.flip = !boy.flip">🔄 पलटो</button>
+</div>
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+
+// Load Background & 5 Boy Parts
+const bgImg = new Image(); bgImg.src = 'bg.jpg';
+const parts = {
+  head1: new Image(),
+  head2: new Image(),
+  body: new Image(),
+  arm: new Image(),
+  leg: new Image()
+};
+parts.head1.src = 'boy_head1.png';
+parts.head2.src = 'boy_head2.png';
+parts.body.src = 'boy_body.png';
+parts.arm.src = 'boy_arm.png';
+parts.leg.src = 'boy_leg.png';
+
+// Character Rig State
+const boy = {
+  x: 320,
+  y: 230, // Hip/waist anchor point
+  scale: 0.9,
+  flip: false,
+  action: 'idle',
+  dragging: false
+};
+
+let audioCtx, analyser, micStream, micLevel = 0;
+let mediaRecorder, chunks = [], vidUrl = null, isRec = false, recStart = 0;
+
+function setAct(act) {
+  boy.action = act;
+}
+
+// Drag & Drop Control
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (cx - rect.left) * (canvas.width / rect.width),
+    y: (cy - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const p = getPos(e);
+  if (Math.abs(p.x - boy.x) < 60 && Math.abs(p.y - boy.y) < 120) {
+    boy.dragging = true;
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!boy.dragging) return;
+  const p = getPos(e);
+  boy.x = Math.max(40, Math.min(canvas.width - 40, p.x));
+  boy.y = Math.max(120, Math.min(canvas.height - 60, p.y));
+});
+
+window.addEventListener('pointerup', () => { boy.dragging = false; });
+
+// Bone-Rigged Animation Loop
+let tick = 0;
+function render() {
+  tick++;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw Background
+  if (bgImg.complete && bgImg.naturalWidth > 0) {
+    const s = Math.max(canvas.width / bgImg.width, canvas.height / bgImg.height);
+    ctx.drawImage(bgImg, (canvas.width - bgImg.width * s) / 2, (canvas.height - bgImg.height * s) / 2, bgImg.width * s, bgImg.height * s);
+  }
+
+  // Mic Volume Detection
+  if (analyser) {
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) sum += data[i];
+    micLevel = sum / data.length;
+  }
+
+  // Calculate Joint Angles
+  let legL = 0, legR = 0, armL = 0, armR = 0, bounceY = 0, headTilt = 0;
+  const isTalking = (boy.action === 'talk' || micLevel > 16);
+
+  if (boy.action === 'walk') {
+    legL = Math.sin(tick * 0.18) * 0.45;
+    legR = -Math.sin(tick * 0.18) * 0.45;
+    armL = -Math.sin(tick * 0.18) * 0.4;
+    armR = Math.sin(tick * 0.18) * 0.4;
+    bounceY = Math.abs(Math.sin(tick * 0.18)) * -6;
+    boy.x += boy.flip ? -1.4 : 1.4;
+    if (boy.x < 50) boy.flip = false;
+    if (boy.x > canvas.width - 50) boy.flip = true;
+  } else if (boy.action === 'wave') {
+    armR = -2.4 + Math.sin(tick * 0.3) * 0.35;
+    armL = Math.sin(tick * 0.06) * 0.05;
+  } else {
+    // Subtle breathing in idle
+    bounceY = Math.sin(tick * 0.06) * 1.5;
+    armL = Math.sin(tick * 0.06) * 0.04;
+    armR = -Math.sin(tick * 0.06) * 0.04;
+  }
+
+  if (isTalking) {
+    headTilt = Math.sin(tick * 0.35) * 0.06;
+    armR += Math.sin(tick * 0.25) * 0.15;
+  }
+
+  // Draw Rigged Character
+  ctx.save();
+  ctx.translate(boy.x, boy.y + bounceY);
+  ctx.scale(boy.flip ? -boy.scale : boy.scale, boy.scale);
+
+  // Ground Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, 105 - bounceY, 34, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 1. Back Arm (Left)
+  drawJoint(parts.arm, -16, -68, armL, 14, 10, 28, 72);
+
+  // 2. Back Leg (Left)
+  drawJoint(parts.leg, -10, -5, legL, 14, 8, 28, 105);
+
+  // 3. Front Leg (Right)
+  drawJoint(parts.leg, 10, -5, legR, 14, 8, 28, 105);
+
+  // 4. Torso (Body)
+  if (parts.body.complete && parts.body.naturalWidth > 0) {
+    ctx.drawImage(parts.body, -32, -82, 64, 85);
+  }
+
+  // 5. Front Arm (Right)
+  drawJoint(parts.arm, 18, -68, armR, 14, 10, 28, 72);
+
+  // 6. Head (Switches between closed mouth & open mouth)
+  const mouthOpen = isTalking && (micLevel > 16 ? (tick % 8 < 5) : (Math.sin(tick * 0.45) > 0));
+  const activeHead = mouthOpen ? parts.head2 : parts.head1;
+  drawJoint(activeHead, 0, -78, headTilt, 34, 64, 68, 72);
+
+  ctx.restore();
+
+  // Drag Handle Indicator (Hidden during recording)
+  if (!isRec) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(boy.x, boy.y - 20, 13, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('✋', boy.x, boy.y - 20);
+    ctx.restore();
+  }
+
+  // Recording Progress Auto-Stop (5s)
+  if (isRec && (Date.now() - recStart) >= 5000) {
+    stopRec();
+  }
+
+  requestAnimationFrame(render);
+}
+
+// Helper to rotate limbs around joint pivot
+function drawJoint(img, jointX, jointY, angle, pivotX, pivotY, w, h) {
+  if (!img.complete || img.naturalWidth === 0) return;
+  ctx.save();
+  ctx.translate(jointX, jointY);
+  ctx.rotate(angle);
+  ctx.drawImage(img, -pivotX, -pivotY, w, h);
+  ctx.restore();
+}
+
+// Mic + Video Recording
+async function toggleRec() {
+  if (isRec) { stopRec(); return; }
+  chunks = [];
+  document.getElementById('dlBtn').style.display = 'none';
+  const stream = canvas.captureStream(30);
+  let finalStream = stream;
+
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(micStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    finalStream = new MediaStream([...stream.getVideoTracks(), ...micStream.getAudioTracks()]);
+  } catch (e) {}
+
+  mediaRecorder = new MediaRecorder(finalStream);
+  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    vidUrl = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    document.getElementById('dlBtn').style.display = 'inline-block';
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    analyser = null; micLevel = 0;
+  };
+
+  isRec = true;
+  recStart = Date.now();
+  const btn = document.getElementById('recBtn');
+  btn.innerText = '■ STOP';
+  btn.classList.add('recording');
+  mediaRecorder.start();
+}
+
+function stopRec() {
+  if (!isRec) return;
+  isRec = false;
+  const btn = document.getElementById('recBtn');
+  btn.innerText = '● REC (5s)';
+  btn.classList.remove('recording');
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+}
+
+function downloadVid() {
+  if (!vidUrl) return;
+  const a = document.createElement('a');
+  a.href = vidUrl;
+  a.download = 'BoneRig_Boy_Test.webm';
+  a.click();
+}
+
+render();
+</script>
+</body>
+</html>
