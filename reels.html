@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shariq Reels Template Maker</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      margin: 0; padding: 15px;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #fff; text-align: center;
+    }
+    .container {
+      max-width: 440px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 18px; border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h2 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
+    p.sub { margin: 0 0 15px; font-size: 13px; color: #cbd5e1; }
+    .control-group {
+      text-align: left; margin-bottom: 12px;
+      background: rgba(0,0,0,0.25); padding: 10px; border-radius: 12px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #e2e8f0; }
+    input[type="file"], input[type="text"], select {
+      width: 100%; padding: 8px; border-radius: 8px; border: none;
+      background: #1e293b; color: #fff; font-size: 14px;
+    }
+    .templates { display: flex; gap: 8px; margin-top: 6px; }
+    .tpl-btn {
+      flex: 1; padding: 8px 4px; border: 2px solid transparent;
+      border-radius: 8px; background: #334155; color: #fff;
+      font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .tpl-btn.active { border-color: #38bdf8; background: #0284c7; }
+    canvas {
+      width: 240px; height: 426px; background: #000;
+      border-radius: 14px; border: 2px solid #38bdf8;
+      margin: 10px auto; display: block;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    button.main-btn {
+      flex: 1; padding: 12px; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+    #previewBtn { background: #22c55e; color: #052e16; }
+    #exportBtn { background: #f59e0b; color: #451a03; }
+    #status { margin-top: 10px; font-size: 13px; color: #fde047; font-weight: 600; }
+    .back-link {
+      display: inline-block; margin-top: 15px; color: #94a3b8;
+      text-decoration: none; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎬 Reels Template Maker</h2>
+    <p class="sub">Bas photos chunein, template lagayein aur video tayyar!</p>
+
+    <div class="control-group">
+      <label>1. Apni 2 se 6 Photos Chunein:</label>
+      <input type="file" id="photoInput" accept="image/*" multiple />
+    </div>
+
+    <div class="control-group">
+      <label>2. Trending Template Chunein:</label>
+      <div class="templates">
+        <button class="tpl-btn active" data-tpl="zoom">🔥 Beat Zoom</button>
+        <button class="tpl-btn" data-tpl="slide">💖 Love Slide</button>
+        <button class="tpl-btn" data-tpl="flash">⚡ Attitude Flash</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label>3. Video par Shayari / Naam Likhein (Optional):</label>
+      <input type="text" id="captionInput" placeholder="Jaise: Apna Time Aayega..." maxlength="35" />
+    </div>
+
+    <div class="control-group">
+      <label>4. Background Gaana Chunein (MP3 - Optional):</label>
+      <input type="file" id="audioInput" accept="audio/*" />
+    </div>
+
+    <canvas id="reelCanvas" width="540" height="960"></canvas>
+    <div id="status">Photos select karke "Preview" dabayein</div>
+
+    <div class="actions">
+      <button class="main-btn" id="previewBtn">▶ Preview</button>
+      <button class="main-btn" id="exportBtn">⬇ Save Video</button>
+    </div>
+
+    <a href="index.html" class="back-link">← Wapas Games & Apps Par Jayein</a>
+  </div>
+
+  <audio id="bgAudio" crossorigin="anonymous"></audio>
+
+  <script>
+    const canvas = document.getElementById('reelCanvas');
+    const ctx = canvas.getContext('2d');
+    const photoInput = document.getElementById('photoInput');
+    const audioInput = document.getElementById('audioInput');
+    const captionInput = document.getElementById('captionInput');
+    const bgAudio = document.getElementById('bgAudio');
+    const statusEl = document.getElementById('status');
+
+    let images = [];
+    let currentTemplate = 'zoom';
+    let animId = null;
+    let isRecording = false;
+
+    // Template switch
+    document.querySelectorAll('.tpl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTemplate = btn.dataset.tpl;
+        if (images.length > 0) startPlayback(false);
+      });
+    });
+
+    // Load photos
+    photoInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).slice(0, 6);
+      if (!files.length) return;
+      images = [];
+      let loaded = 0;
+      files.forEach(file => {
+        const img = new Image();
+        img.onload = () => {
+          images.push(img);
+          loaded++;
+          if (loaded === files.length) {
+            statusEl.textContent = `${images.length} photos taiyar hain! Preview dekhein.`;
+            drawFrame(0, 0);
+          }
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    });
+
+    // Load audio
+    audioInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        bgAudio.src = URL.createObjectURL(file);
+        statusEl.textContent = "Gaana jud gaya hai!";
+      }
+    });
+
+    function drawImageCover(img, scale = 1, offsetX = 0) {
+      const cw = canvas.width, ch = canvas.height;
+      const ratio = Math.max(cw / img.width, ch / img.height) * scale;
+      const nw = img.width * ratio;
+      const nh = img.height * ratio;
+      const x = (cw - nw) / 2 + offsetX;
+      const y = (ch - nh) / 2;
+      ctx.drawImage(img, x, y, nw, nh);
+    }
+
+    function drawFrame(index, progress) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const img = images[index];
+      if (!img) return;
+
+      ctx.save();
+      if (currentTemplate === 'zoom') {
+        const scale = 1 + progress * 0.22;
+        ctx.filter = 'contrast(1.1) saturate(1.2)';
+        drawImageCover(img, scale, 0);
+      } else if (currentTemplate === 'slide') {
+        const offset = (0.5 - progress) * 90;
+        ctx.filter = 'sepia(0.18) brightness(1.05) saturate(1.25)';
+        drawImageCover(img, 1.18, offset);
+      } else if (currentTemplate === 'flash') {
+        const scale = 1.15 - progress * 0.12;
+        ctx.filter = 'contrast(1.25) saturate(1.1)';
+        drawImageCover(img, scale, 0);
+        if (progress < 0.18) {
+          ctx.fillStyle = `rgba(255,255,255,${(0.18 - progress) * 4})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      ctx.restore();
+
+      // Bottom dark gradient for text readability
+      const grad = ctx.createLinearGradient(0, canvas.height * 0.65, 0, canvas.height);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+
+      // User Caption
+      const caption = captionInput.value.trim();
+      if (caption) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(caption, canvas.width / 2, canvas.height - 110);
+      }
+
+      // Website Watermark (Brings traffic back to your site!)
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Made on shariq35.github.io', canvas.width / 2, canvas.height - 40);
+    }
+
+    function startPlayback(recordVideo = false) {
+      if (images.length === 0) {
+        statusEl.textContent = "Pehle kam se kam 1-2 photos chunein!";
+        return;
+      }
+      cancelAnimationFrame(animId);
+      const slideDuration = 2000; // 2 seconds per photo
+      const totalDuration = images.length * slideDuration;
+      const startTime = performance.now();
+
+      let recorder = null;
+      let chunks = [];
+
+      if (recordVideo) {
+        isRecording = true;
+        statusEl.textContent = "⏳ Video ban rahi hai, intezar karein...";
+        const stream = canvas.captureStream(30);
+        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Shariq_Reels_Video.webm';
+          a.click();
+          isRecording = false;
+          statusEl.textContent = "✅ Video download ho gayi!";
+        };
+        recorder.start();
+      } else {
+        statusEl.textContent = "▶ Preview chal raha hai...";
+      }
+
+      if (bgAudio.src) {
+        bgAudio.currentTime = 0;
+        bgAudio.play().catch(() => {});
+      }
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        if (elapsed >= totalDuration) {
+          bgAudio.pause();
+          if (recorder && recorder.state === 'recording') recorder.stop();
+          else statusEl.textContent = "Preview poora hua. Save Video par click karein!";
+          return;
+        }
+        const index = Math.min(Math.floor(elapsed / slideDuration), images.length - 1);
+        const progress = (elapsed % slideDuration) / slideDuration;
+        drawFrame(index, progress);
+        animId = requestAnimationFrame(animate);
+      }
+      animId = requestAnimationFrame(animate);
+    }
+
+    document.getElementById('previewBtn').addEventListener('click', () => startPlayback(false));
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (!isRecording) startPlayback(true);
+    });
+  </script>
+</body>
+</html>
